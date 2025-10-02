@@ -1,0 +1,169 @@
+{
+  "openapi": "3.0.4",
+  "info": {
+    "version": "1.0.0",
+    "title": "Apple Music API",
+    "description": "API для изменения публичности плейлистов"
+  },
+  "servers": [
+    {
+      "url": "https://api.applemusic.example/v1",
+      "description": "основной сервер"
+    },
+    {
+      "url": "https://sandbox-api.applemusic.example",
+      "description": "тестовый сервер"
+    }
+  ],
+  "paths": {
+    "/playlists/{playlistId}/visibility": {
+      "patch": {
+        "summary": "Изменение публичности плейлиста",
+        "description": "Позволяет пользователю поменять приватность своего плейлиста",
+        "tags": ["Плейлисты"],
+        "operationId": "updatePlaylistVisibility",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/playlistId"
+          },
+          {
+            "$ref": "#/components/parameters/authorizationHeader"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/playlistVisibilityRequest"
+              },
+              "example": {
+                "is_public": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Плейлист успешно обновлён",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/playlistVisibilityResponse"
+                },
+                "example": {
+                  "playlist_id": 256142,
+                  "is_public": true,
+                  "updated_at": "2025-12-20T09:30:56Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Некорректный запрос",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/error" },
+                "example": {
+                  "error": "invalid_request",
+                  "message": "Поле 'is_public' должно быть true или false"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Нет прав доступа",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/error" },
+                "example": {
+                  "error": "forbidden",
+                  "message": "Вы не являетесь владельцем плейлиста"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Плейлист не найден",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/error" },
+                "example": {
+                  "error": "not_found",
+                  "message": "Плейлист с указанным ID не найден"
+                }
+              }
+            }
+          },
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "playlistVisibilityRequest": {
+        "type": "object",
+        "required": ["is_public"],
+        "properties": {
+          "is_public": {
+            "type": "boolean",
+            "description": "статус публичности плейлиста"
+          }
+        }
+      },
+      "playlistVisibilityResponse": {
+        "type": "object",
+        "required": ["playlist_id", "is_public", "updated_at"],
+        "properties": {
+          "playlist_id": {
+            "type": "integer",
+            "description": "id плейлиста"
+          },
+          "is_public": {
+            "type": "boolean",
+            "description": "статус публичности"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "время последнего обновл. плейлиста"
+          }
+        }
+      },
+      "error": {
+        "type": "object",
+        "required": ["error", "message"],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "код ошибки"
+          },
+          "message": {
+            "type": "string",
+            "description": "описание ошибки"
+          }
+        }
+      }
+    },
+    "parameters": {
+      "playlistId": {
+        "name": "playlistId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "integer"
+        },
+        "description": "id плейлиста"
+      },
+      "authorizationHeader": {
+        "name": "Authorization",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "description": "Bearer токен пользователя"
+      }
+    }
+  }
+}
